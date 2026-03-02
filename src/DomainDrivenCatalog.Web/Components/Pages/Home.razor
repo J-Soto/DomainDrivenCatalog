@@ -1,0 +1,109 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject IMediator Mediator
+
+<PageTitle>Products — DDD Catalog</PageTitle>
+
+<div class="page-header">
+    <h1>Product Catalog</h1>
+    <p class="subtitle">Browse all products in the system</p>
+</div>
+
+<div class="cache-meta-bar">
+    @if (_response is not null)
+    {
+        <div class="meta-pills">
+            <span class="pill @(_response.IsFromCache ? "pill-cached" : "pill-fresh")">
+                @(_response.IsFromCache ? "⚡ From Cache" : "🔄 Fresh from DB")
+            </span>
+            <span class="pill pill-time">
+                ⏱️ @_response.ElapsedMilliseconds ms
+            </span>
+        </div>
+    }
+    <button class="btn btn-outline" @onclick="LoadProducts" disabled="@_loading">
+        @if (_loading)
+        {
+            <span class="spinner"></span> @(" Loading...")
+        }
+        else
+        {
+            <span>🔄 Refresh</span>
+        }
+    </button>
+</div>
+
+@if (_loading && _response is null)
+{
+    <div class="loading-skeleton">
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+    </div>
+}
+else if (_response is not null && _response.Data.Any())
+{
+    <div class="table-container">
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Price</th>
+                    <th>Cost</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in _response.Data)
+                {
+                    <tr>
+                        <td class="product-name">@product.Name</td>
+                        <td><code>@product.Sku</code></td>
+                        <td class="money">@product.Price.ToString("N4") @product.Currency</td>
+                        <td class="money">@product.Cost.ToString("N4") @product.Currency</td>
+                        <td>
+                            <span class="stock-badge @(product.Stock > 0 ? "in-stock" : "out-stock")">
+                                @product.Stock
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <span class="empty-icon">📦</span>
+        <h3>No products yet</h3>
+        <p>Create your first product to get started.</p>
+        <a href="/create" class="btn btn-primary">➕ Create Product</a>
+    </div>
+}
+
+@code {
+    private ProductsResponse? _response;
+    private bool _loading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        _loading = true;
+        StateHasChanged();
+
+        try
+        {
+            _response = await Mediator.Send(new GetProductsQuery());
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

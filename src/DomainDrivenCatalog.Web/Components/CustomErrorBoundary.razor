@@ -1,0 +1,48 @@
+@using DomainDrivenCatalog.Domain.Exceptions
+@using Microsoft.AspNetCore.Components.Web
+
+<ErrorBoundary @ref="_errorBoundary">
+    <ChildContent>
+        @ChildContent
+    </ChildContent>
+    <ErrorContent Context="ex">
+        <div class="error-boundary-card">
+            @if (IsDomainException(ex))
+            {
+                <div class="error-domain">
+                    <span class="error-icon">⚠️</span>
+                    <h3>Validation Error</h3>
+                    <p>@ex.Message</p>
+                    <button class="btn btn-outline" @onclick="Recover">Dismiss</button>
+                </div>
+            }
+            else
+            {
+                <div class="error-unexpected">
+                    <span class="error-icon">💥</span>
+                    <h3>Something went wrong</h3>
+                    <p>An unexpected error occurred. Please try again.</p>
+                    <p class="error-detail">@ex.Message</p>
+                    <button class="btn btn-primary" @onclick="Recover">🔄 Retry</button>
+                </div>
+            }
+        </div>
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private ErrorBoundary? _errorBoundary;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private static bool IsDomainException(Exception ex)
+    {
+        return ex is DomainException || ex.InnerException is DomainException;
+    }
+
+    private void Recover()
+    {
+        _errorBoundary?.Recover();
+    }
+}

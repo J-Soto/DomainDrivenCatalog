@@ -1,0 +1,32 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-layout">
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">📦</span>
+            <span class="brand-text">DDD Catalog</span>
+        </div>
+        <ul class="nav-links">
+            <li>
+                <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">
+                    <span class="nav-icon">📋</span> Products
+                </NavLink>
+            </li>
+            <li>
+                <NavLink href="/create" class="nav-link">
+                    <span class="nav-icon">➕</span> Create Product
+                </NavLink>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
